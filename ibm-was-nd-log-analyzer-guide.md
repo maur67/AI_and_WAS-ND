@@ -63,10 +63,10 @@ Save the following code to a file named `was_nd_log_analyzer.py`:
 
 ```python
 #!/usr/bin/env python3
-"""
+\"\"\"
 IBM WebSphere Application Server ND Log Analyzer (SystemOut.log / SystemErr.log)
 based on log normalization, SHA-256 deduplication, and local inference via Ollama.
-"""
+\"\"\"
 
 import argparse
 import hashlib
@@ -100,8 +100,8 @@ WAS_HEADER_RE = re.compile(
 
 # Lines indicating the start or continuation of a relevant error/warning event
 TRIGGER_RE = re.compile(
-    r"([A-Z]{4}\d{4}[EW]|"
-    r"[A-Za-z0-9_.$]+(?:Exception|Error)|"
+    r"(\b[A-Z]{4}\d{4}[EW]\b|"
+    r"\b[A-Za-z0-9_.$]+(?:Exception|Error)\b|"
     r"^\s*at\s+[A-Za-z0-9_.$]+\(|"
     r"^\s*Caused by:)"
 )
@@ -110,19 +110,19 @@ TRIGGER_RE = re.compile(
 NOISE_PATTERNS = [
     # Various timestamp formats
     (re.compile(r"\[\d{1,2}/\d{1,2}/\d{2,4}\s+\d{2}:\d{2}:\d{2}:\d{3}(?:\s+[A-Z]{2,5})?\]"), "[TS]"),
-    (re.compile(r"\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?"), "[TS]"),
+    (re.compile(r"\b\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b"), "[TS]"),
     # Thread ID / PID / Process ID / hex addresses and object hashes @1a2b3c
-    (re.compile(r"@[0-9a-fA-F]{5,16}"), "@[OBJ]"),
-    (re.compile(r"(?:pid|PID|processId|Process ID|threadId)\s*[:=]\s*\d+", re.IGNORECASE), "[ID]"),
-    (re.compile(r"(?<!\w)[0-9a-fA-F]{8}(?=\s+(?:SystemOut|SystemErr|Servlet|WTRN|CWWSR|SRVE|J2CA|PMGR))"), "[TID]"),
+    (re.compile(r"@[0-9a-fA-F]{5,16}\b"), "@[OBJ]"),
+    (re.compile(r"\b(?:pid|PID|processId|Process ID|threadId)\s*[:=]\s*\d+\b", re.IGNORECASE), "[ID]"),
+    (re.compile(r"(?<!\w)[0-9a-fA-F]{8}(?=\s+(?:SystemOut|SystemErr|Servlet|WTRN|CWWSR|SRVE|J2CA|PMGR)\b)"), "[TID]"),
     # UUID / Session ID / Correlation ID
-    (re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"), "[UUID]"),
-    (re.compile(r"(?:session|correlation|request|tx)[_-]?id\s*[:=]\s*[A-Za-z0-9._-]+", re.IGNORECASE), "[CORR_ID]"),
+    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "[UUID]"),
+    (re.compile(r"\b(?:session|correlation|request|tx)[_-]?id\s*[:=]\s*[A-Za-z0-9._-]+\b", re.IGNORECASE), "[CORR_ID]"),
 ]
 
 
 def normalize_error_block(block: str) -> str:
-    """Strips variable data (timestamps, IDs, object references) to isolate the error signature."""
+    \"\"\"Strips variable data (timestamps, IDs, object references) to isolate the error signature.\"\"\"
     cleaned = block.strip()
     for pattern, replacement in NOISE_PATTERNS:
         cleaned = pattern.sub(replacement, cleaned)
@@ -135,20 +135,19 @@ def normalize_error_block(block: str) -> str:
             normalized_lines.append(compact)
 
     # Cap normalized block length to prevent context overflow
-    return "
-".join(normalized_lines[:25])
+    return "\n".join(normalized_lines[:25])
 
 
 def compute_signature_hash(normalized_block: str) -> str:
-    """Computes a truncated SHA-256 hash of the normalized error block."""
+    \"\"\"Computes a truncated SHA-256 hash of the normalized error block.\"\"\"
     return hashlib.sha256(normalized_block.encode("utf-8")).hexdigest()[:16]
 
 
 def extract_unique_errors(log_paths: List[Path], encoding: str = "utf-8") -> Dict[str, dict]:
-    """
+    \"\"\"
     Extracts errors and exceptions from one or more WAS ND log files,
     applying noise filtering and hash-based deduplication.
-    """
+    \"\"\"
     unique_entries: Dict[str, dict] = OrderedDict()
 
     for log_path in log_paths:
@@ -161,15 +160,13 @@ def extract_unique_errors(log_paths: List[Path], encoding: str = "utf-8") -> Dic
 
         with log_path.open("r", encoding=encoding, errors="replace") as fh:
             for raw_line in fh:
-                line = raw_line.rstrip("
-")
+                line = raw_line.rstrip("\r\n")
                 header_match = WAS_HEADER_RE.match(line)
 
                 # When a new WAS log entry starts, flush any previously captured block
                 if header_match:
                     if capturing and current_block:
-                        _record_block(unique_entries, "
-".join(current_block), log_path.name)
+                        _record_block(unique_entries, "\n".join(current_block), log_path.name)
                     current_block = [line]
                     level = header_match.group("level")
                     msg = header_match.group("msg")
@@ -183,14 +180,13 @@ def extract_unique_errors(log_paths: List[Path], encoding: str = "utf-8") -> Dic
                         capturing = True
 
         if capturing and current_block:
-            _record_block(unique_entries, "
-".join(current_block), log_path.name)
+            _record_block(unique_entries, "\n".join(current_block), log_path.name)
 
     return unique_entries
 
 
 def _record_block(unique_entries: Dict[str, dict], raw_block: str, source_file: str) -> None:
-    """Updates the unique exceptions dictionary using the normalized block hash."""
+    \"\"\"Updates the unique exceptions dictionary using the normalized block hash.\"\"\"
     normalized = normalize_error_block(raw_block)
     if not normalized:
         return
@@ -209,38 +205,27 @@ def _record_block(unique_entries: Dict[str, dict], raw_block: str, source_file: 
 
 
 def build_ollama_prompt(entry: dict) -> str:
-    """Builds a structured, constrained prompt to minimize hallucinations."""
+    \"\"\"Builds a structured, constrained prompt to minimize hallucinations.\"\"\"
     sources_str = ", ".join(sorted(entry["sources"]))
     return (
-        "You are an IBM WebSphere Application Server Network Deployment (WAS ND) technical specialist.
-"
+        "You are an IBM WebSphere Application Server Network Deployment (WAS ND) technical specialist.\n"
         "Analyze ONLY the normalized log block below. DO NOT invent error codes, "
-        "classes, parameters, or root causes not supported by the text or official IBM WAS ND documentation.
-"
-        "If the snippet is insufficient for a definitive diagnosis, state so explicitly.
-
-"
-        f"Signature Hash: {entry['hash']} | Occurrences: {entry['count']} | File(s): {sources_str}
-"
-        "--- NORMALIZED LOG ---
-"
-        f"{entry['normalized']}
-"
-        "--- END LOG ---
-
-"
-        "Respond in English concisely and professionally using these exact two sections:
-"
+        "classes, parameters, or root causes not supported by the text or official IBM WAS ND documentation.\n"
+        "If the snippet is insufficient for a definitive diagnosis, state so explicitly.\n\n"
+        f"Signature Hash: {entry['hash']} | Occurrences: {entry['count']} | File(s): {sources_str}\n"
+        "--- NORMALIZED LOG ---\n"
+        f"{entry['normalized']}\n"
+        "--- END LOG ---\n\n"
+        "Respond in English concisely and professionally using these exact two sections:\n"
         "1. Exception / Error to Diagnose: state the WAS message code (if present), "
-        "involved exception/class, and probable cause.
-"
+        "involved exception/class, and probable cause.\n"
         "2. Remediation Actions: list concrete checks and operational steps on WAS ND "
         "(configuration, resources, JVM, network/security, or correlated logs)."
     )
 
 
 def diagnose_entries(entries: Dict[str, dict], model: str = MODEL_NAME) -> List[str]:
-    """Sends each deduplicated signature to Ollama and compiles the diagnostic report."""
+    \"\"\"Sends each deduplicated signature to Ollama and compiles the diagnostic report.\"\"\"
     report_sections: List[str] = []
 
     for idx, (_, entry) in enumerate(entries.items(), start=1):
@@ -263,16 +248,13 @@ def diagnose_entries(entries: Dict[str, dict], model: str = MODEL_NAME) -> List[
             content = response.get("message", {}).get("content", "").strip()
         except Exception as exc:
             content = (
-                f"1. Exception / Error to Diagnose: error invoking Ollama ({exc}).
-"
+                f"1. Exception / Error to Diagnose: error invoking Ollama ({exc}).\n"
                 "2. Remediation Actions: verify that the Ollama daemon is running and the model is installed."
             )
 
         section = (
             f"### #{idx} — Signature `{entry['hash']}` (Occurrences: {entry['count']} | "
-            f"Source: {', '.join(sorted(entry['sources']))})
-
-"
+            f"Source: {', '.join(sorted(entry['sources']))})\n\n"
             f"{content}"
         )
         report_sections.append(section)
@@ -329,17 +311,9 @@ def main() -> int:
 
     sections = diagnose_entries(entries, model=args.model)
     full_report = (
-        "# Diagnostic Summary Report — IBM WebSphere Application Server ND
-
-"
-        f"**Model:** `{args.model}` | **Unique signatures analyzed:** {len(entries)}
-
-"
-        + "
-
----
-
-".join(sections)
+        "# Diagnostic Summary Report — IBM WebSphere Application Server ND\n\n"
+        f"**Model:** `{args.model}` | **Unique signatures analyzed:** {len(entries)}\n\n"
+        + "\n\n---\n\n".join(sections)
     )
 
     if args.output:
