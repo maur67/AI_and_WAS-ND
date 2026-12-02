@@ -1,0 +1,39 @@
+NOTICE
+======
+
+IBM WAS ND Log Analyzer with Python and Ollama
+Copyright (c) 2026 [Author Name]
+
+This project is licensed under the MIT License. See the LICENSE file in the
+root of this repository for the full license text.
+
+-------------------------------------------------------------------------------
+Third-Party Software Attributions and Trademarks
+-------------------------------------------------------------------------------
+
+1. IBM and WebSphere
+   IBM, WebSphere, and WebSphere Application Server Network Deployment (WAS ND)
+   are trademarks or registered trademarks of International Business Machines
+   Corporation in the United States, other countries, or both. This project is
+   an independent technical utility and is neither affiliated with nor
+   endorsed or sponsored by IBM.
+
+2. Ollama
+   Ollama and the Ollama Python library are trademarks and software created by
+   Ollama Inc. and its contributors (licensed under the MIT License).
+
+3. Qwen Models
+   Qwen / Qwen2.5-Coder models are developed by Alibaba Cloud / Qwen Team.
+   Usage of the model weights is governed by their respective model license.
+
+4. Python
+   "Python" and the Python logos are trademarks or registered trademarks of the
+   Python Software Foundation.
+
+5. Java and Jakarta
+   Java is a registered trademark of Oracle and/or its affiliates. Jakarta and
+   Jakarta EE are trademarks of the Eclipse Foundation, Inc.
+
+All other product names, logos, and brands mentioned in the documentation or
+source code are property of their respective owners and are used strictly for
+identification and technical compatibility purposes.
