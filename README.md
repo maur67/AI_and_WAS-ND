@@ -1,7 +1,5 @@
 # IBM WAS ND Log Analyzer with Python and Ollama
 
-![IBM WAS ND Log Analyzer Cover](./assets/ibm-was-nd-log-analyzer.jpg)
-
 An operational guide and Python 3 log analysis utility designed for **IBM WebSphere Application Server Network Deployment (WAS ND)** administrators and middleware specialists. It parses `SystemOut.log` and `SystemErr.log` files, strips runtime noise, deduplicates recurring error signatures via `SHA-256`, and leverages local LLM inference through **Ollama** (`qwen2.5-coder:0.5b`) to produce structured diagnostic reports without sending sensitive log data outside your environment.
 
 ## Repository Structure
