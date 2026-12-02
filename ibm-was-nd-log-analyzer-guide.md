@@ -1,5 +1,7 @@
 # Operational Guide and Log Analysis Script for IBM WebSphere Application Server ND
 
+![IBM WAS ND Log Analyzer Cover](./assets/ibm-was-nd-log-analyzer.jpg)
+
 A technical guide and Python 3 diagnostic utility for analyzing `SystemOut.log` and `SystemErr.log` files in **IBM WebSphere Application Server Network Deployment (WAS ND)** using regex-based noise normalization, `SHA-256` signature deduplication, and local LLM inference via **Ollama**.
 
 ## Table of Contents
