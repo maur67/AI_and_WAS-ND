@@ -23,6 +23,8 @@ An operational guide and Python 3 log analysis utility designed for **IBM WebSph
 - **Ollama** installed and running locally (`ollama serve`)
 - Official Ollama Python client (`ollama`) and local model (`qwen2.5-coder:0.5b`)
 
+***WARNING: in this Lab, ollama Is invoked in http so beware it is not a secure protocol***
+
 ### Quick Start
 
 1. Install the Python client and pull the local model:
