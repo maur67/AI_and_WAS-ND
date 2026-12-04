@@ -23,6 +23,8 @@ A technical guide and Python 3 diagnostic utility for analyzing `SystemOut.log` 
 
 Analyzing `SystemOut.log` and `SystemErr.log` files in **IBM WebSphere Application Server Network Deployment (WAS ND)** requires isolating the actual error signature from runtime noise. Timestamps, hexadecimal thread IDs, PIDs/process IDs, memory references, and repeated stack traces can quickly saturate the context window of compact local models such as `qwen2.5-coder:0.5b`, increasing the risk of inaccurate responses or hallucinations.
 
+***WARNING: in this Lab, ollama Is invoked in http so beware it is not a secure protocol***
+
 ### Processing Pipeline
 
 1. **Multi-file Ingestion:** Native support for `SystemOut.log` and optional integration with `SystemErr.log` (useful for capturing unhandled exceptions and output directed to `stderr`).
