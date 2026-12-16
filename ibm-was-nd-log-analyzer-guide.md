@@ -60,6 +60,15 @@ ollama pull qwen2.5-coder:0.5b
 # 4. Run a quick functional check with an IBM MQ error code
 ollama run qwen2.5-coder:0.5b "analyze error WTRN0017W"
 ```
+> [!Note]
+> #### ***The official installation script 'install.sh' performs the following operations, among others:*** ####
+> #### ***1. Installs the Ollama binaries.*** ####
+> #### ***2. Creats the ollama system user.*** ####
+> #### ***3. Creats the ollama.service service.*** ####
+> #### ***4. Configurs the service to start automatically.*** ####
+> #### ***5. Starts the service through systemd.*** ####
+> #### ***6. launchs the listener at http://localhost:11434*** ####
+
 ---
 
 ##  2. System Requirements and Python Environment
@@ -90,9 +99,6 @@ python3 -c "import requests, urllib3, ollama, send2trash; print('Linux Setup: OK
 ```
 > [!WARNING]
 > ### ***In this Lab, ollama is invoked in http so beware it is not a secure protocol*** ### 
-
-> [!IMPORTANT]
-> Ensure that the local `ollama serve` daemon is running and accessible before starting the log analysis.
 
 ---
 
@@ -377,6 +383,48 @@ if __name__ == "__main__":
 ```bash
 python3 -m venv mq_ai_env
 python3 was_nd_log_analyzer.py --system-out /path/to/SystemOut.log
+```
+
+#### OutPut
+
+```bash
+# Diagnostic Summary Report — IBM WebSphere Application Server ND
+
+**Model:** `qwen2.5-coder:0.5b` | **Unique signatures analyzed:** 13
+
+### #1 — Signature `1c2e3369f01008c8` (Occurrences: 1 | Source: SystemOut.log)
+
+Exception / Error to Diagnose:
+TS 00000070 WorkQueueMana W TCPC0005W: TCP Channel sonOutputTcpConnectorOutputChannel_0 could not obtain thread from thread pool sonOutThreadPool.
+12/14/26 1:36:37:609 CET
+00000070 WorkQueueMana W TCPC0005W: TCP Channel sonOutputTcpConnectorOutputChannel_0 could not obtain thread from thread pool sonOutThreadPool.
+
+Remediation Actions:
+To resolve the issue, you need to ensure that the `sonOutThreadPool` is properly configured and running. Here are some steps you can take:
+
+1. **Check Thread Pool Configuration**:
+   - Verify that the number of threads in the `sonOutThreadPool` is sufficient for your application's needs.
+   - Adjust the thread pool size if necessary.
+
+2. **Review JVM Resources**:
+   - Ensure that there are enough resources available to handle the load on the `sonOutThreadPool`.
+   - Check for memory leaks or resource contention issues.
+
+3. **Network Security**:
+   - If you're using a network, ensure that the firewall rules allow traffic between the WAS and the application.
+   - Verify that the network settings are correct and not blocking the necessary ports.
+
+4. **Resource Management**:
+   - Review any resources used by your application (e.g., database connections, file handles).
+   - Ensure that these resources are properly managed to prevent resource exhaustion.
+
+5. **Logging and Monitoring**:
+   - Enable detailed logging for both the `sonOutThreadPool` and other relevant components.
+   - Monitor the logs for any errors or warnings related to thread management or network issues.
+
+By following these steps, you should be able to identify and resolve the issue causing the TCP Channel sonOutputTcpConnectorOutputChannel_0 not to obtain a thread from the `sonOutThreadPool`.
+
+---
 ```
 
 ### Combined Analysis (`SystemOut.log` + `SystemErr.log`) with Report Export
