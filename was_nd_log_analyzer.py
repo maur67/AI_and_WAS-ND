@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-\"\"\"
+"""
 IBM WebSphere Application Server ND Log Analyzer (SystemOut.log / SystemErr.log)
 based on log normalization, SHA-256 deduplication, and local inference via Ollama.
-\"\"\"
+"""
 
 import argparse
 import hashlib
@@ -58,7 +58,7 @@ NOISE_PATTERNS = [
 
 
 def normalize_error_block(block: str) -> str:
-    \"\"\"Strips variable data (timestamps, IDs, object references) to isolate the error signature.\"\"\"
+    """Strips variable data (timestamps, IDs, object references) to isolate the error signature."""
     cleaned = block.strip()
     for pattern, replacement in NOISE_PATTERNS:
         cleaned = pattern.sub(replacement, cleaned)
@@ -75,15 +75,15 @@ def normalize_error_block(block: str) -> str:
 
 
 def compute_signature_hash(normalized_block: str) -> str:
-    \"\"\"Computes a truncated SHA-256 hash of the normalized error block.\"\"\"
+    """Computes a truncated SHA-256 hash of the normalized error block."""
     return hashlib.sha256(normalized_block.encode("utf-8")).hexdigest()[:16]
 
 
 def extract_unique_errors(log_paths: List[Path], encoding: str = "utf-8") -> Dict[str, dict]:
-    \"\"\"
+    """
     Extracts errors and exceptions from one or more WAS ND log files,
     applying noise filtering and hash-based deduplication.
-    \"\"\"
+    """
     unique_entries: Dict[str, dict] = OrderedDict()
 
     for log_path in log_paths:
@@ -122,7 +122,7 @@ def extract_unique_errors(log_paths: List[Path], encoding: str = "utf-8") -> Dic
 
 
 def _record_block(unique_entries: Dict[str, dict], raw_block: str, source_file: str) -> None:
-    \"\"\"Updates the unique exceptions dictionary using the normalized block hash.\"\"\"
+    """Updates the unique exceptions dictionary using the normalized block hash."""
     normalized = normalize_error_block(raw_block)
     if not normalized:
         return
@@ -141,7 +141,7 @@ def _record_block(unique_entries: Dict[str, dict], raw_block: str, source_file: 
 
 
 def build_ollama_prompt(entry: dict) -> str:
-    \"\"\"Builds a structured, constrained prompt to minimize hallucinations.\"\"\"
+    """Builds a structured, constrained prompt to minimize hallucinations."""
     sources_str = ", ".join(sorted(entry["sources"]))
     return (
         "You are an IBM WebSphere Application Server Network Deployment (WAS ND) technical specialist.\n"
@@ -161,7 +161,7 @@ def build_ollama_prompt(entry: dict) -> str:
 
 
 def diagnose_entries(entries: Dict[str, dict], model: str = MODEL_NAME) -> List[str]:
-    \"\"\"Sends each deduplicated signature to Ollama and compiles the diagnostic report.\"\"\"
+    """Sends each deduplicated signature to Ollama and compiles the diagnostic report."""
     report_sections: List[str] = []
 
     for idx, (_, entry) in enumerate(entries.items(), start=1):
