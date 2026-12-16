@@ -8,6 +8,7 @@ An operational guide and Python 3 log analysis utility designed for **IBM WebSph
 .
 ├── README.md                           # Repository overview and quick start
 ├── ibm-was-nd-log-analyzer-guide.md    # Full operational guide and source script
+├── was_nd_log_analyzer.py              # script to analyze logs
 ├── LICENSE                             # MIT License
 ├── NOTICE                              # Third-party attributions and trademarks
 └── .gitignore                          # Git ignore rules for Python, logs, and IDEs
