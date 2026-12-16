@@ -46,15 +46,50 @@ To maximize determinism, speed, and adherence to the source text with a compact 
 
 ---
 
-## 2. Environment and Ollama Model Setup
+```bash
+# 1. Download and automatically install the Ollama daemon
+curl -fsSL https://ollama.com/install.sh | sh
 
-Before running the script, install the official Ollama Python client library and pull the required local model:
+# 2. Configure environment variables for performance
+export OLLAMA_KEEP_ALIVE=24h
+export OLLAMA_NUM_PARALLEL=1
+
+# 3. Pull the specialized qwen2.5-coder:0.5b model
+ollama pull qwen2.5-coder:0.5b
+
+# 4. Run a quick functional check with an IBM MQ error code
+ollama run qwen2.5-coder:0.5b "analyze error WTRN0017W"
+```
+---
+
+##  2. System Requirements and Python Environment
+
+### Hardware Specifications (Resource Footprint)
+
+| Hardware Resource | Minimum Spec (Low-Resource) | Standard Production Profile | Efficiency Advantage |
+| :--- | :--- | :--- | :--- |
+| **CPU / Processor** | 1 vCPU (x86_64 / ARM64) | 2 vCPU (max usage < 5%) | Fast inference with a 0.5B-parameter SLM |
+| **RAM / Memory** | 512 MB - 1 GB total RAM | 2 GB total RAM | Python script < 100 MB; SLM model ~390 MB |
+| **Disk / Storage** | 2 GB total storage | 5 GB SSD storage | Instant loading from disk |
+
+### Library Installation and Virtual Environment
 
 ```bash
-pip install --upgrade ollama
-ollama pull qwen2.5-coder:0.5b
-ollama list
+# Update system packages and create a virtual environment
+sudo apt update && sudo apt install -y python3 python3-pip python3-venv build-essential
+python3 -m venv mq_ai_env
+source mq_ai_env/bin/activate
+
+# Upgrade packaging tools and install dependencies
+pip install --upgrade pip setuptools wheel
+pip install --upgrade --index-url https://pypi.org/simple/ send2trash
+pip install requests urllib3 ollama
+
+# Verify the environment
+python3 -c "import requests, urllib3, ollama, send2trash; print('Linux Setup: OK')"
 ```
+> [!WARNING]
+> ### ***In this Lab, ollama is invoked in http so beware it is not a secure protocol*** ### 
 
 > [!IMPORTANT]
 > Ensure that the local `ollama serve` daemon is running and accessible before starting the log analysis.
