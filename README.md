@@ -26,24 +26,6 @@ An operational guide and Python 3 log analysis utility designed for **IBM WebSph
 
 ***WARNING: in this Lab, ollama Is invoked in http so beware it is not a secure protocol***
 
-### Quick Start
-
-1. Install the Python client and pull the local model:
-
-   ```bash
-   pip install --upgrade ollama
-   ollama pull qwen2.5-coder:0.5b
-   ```
-
-2. Extract `was_nd_log_analyzer.py` from the [Operational Guide](./ibm-was-nd-log-analyzer-guide.md) and run it against your WAS ND logs:
-
-   ```bash
-   python3 was_nd_log_analyzer.py      --system-out /path/to/SystemOut.log      --system-err /path/to/SystemErr.log      --output report_was_nd.md
-   ```
-
-> [!IMPORTANT]
-> Always cross-check detected IBM WAS message codes (`SRVE`, `J2CA`, `WTRN`, `CWWSR`, `ADMN`) with official IBM documentation and correlate timestamps with `logs/ffdc/` dumps when troubleshooting production incidents.
-
 ## Documentation
 
 - **[Operational Guide and Log Analysis Script for IBM WebSphere Application Server ND](./ibm-was-nd-log-analyzer-guide.md)** — Complete architecture, regex normalization pipeline, Ollama parameter tuning, full Python 3 script, and verification best practices.
